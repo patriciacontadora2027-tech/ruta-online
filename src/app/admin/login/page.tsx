@@ -30,7 +30,7 @@ export default function AdminLogin() {
         </label>
         {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
         <button type="submit" className="mt-6 h-12 w-full rounded-full bg-black text-sm font-bold text-white">Ingresar</button>
-        <p className="mt-5 text-xs leading-5 text-black/50">Entorno local inicial. Configura ADMIN_PASSWORD y AUTH_SECRET antes de publicar.</p>
+        <p className="mt-5 text-xs leading-5 text-black/50">Acceso exclusivo para la administradora. Usa el correo configurado en el entorno de produccion.</p>
       </form>
     </main>
   );

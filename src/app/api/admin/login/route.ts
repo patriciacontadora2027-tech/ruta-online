@@ -4,7 +4,7 @@ import { SignJWT } from "jose";
 export async function POST(request: Request) {
   const { email, password } = await request.json();
   if (!process.env.ADMIN_PASSWORD || !process.env.ADMIN_EMAIL) {
-    return NextResponse.json({ error: "Acceso administrativo no configurado." }, { status: 503 });
+    return NextResponse.json({ error: "Acceso administrativo no configurado. Revisa las variables ADMIN_EMAIL y ADMIN_PASSWORD." }, { status: 503 });
   }
   if (email?.toLowerCase() !== process.env.ADMIN_EMAIL.toLowerCase()) {
     return NextResponse.json({ error: "Credenciales incorrectas." }, { status: 401 });
