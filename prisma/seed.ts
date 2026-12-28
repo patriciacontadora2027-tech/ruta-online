@@ -1,8 +1,9 @@
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
+import pg from "pg";
 import { PrismaClient, ProductStatus } from "../src/generated/prisma/client";
 
 const prisma = new PrismaClient({
-  adapter: new PrismaBetterSqlite3({ url: "file:./dev.db" }),
+  adapter: new PrismaPg(new pg.Pool({ connectionString: process.env.DATABASE_URL })),
 });
 
 async function main() {
