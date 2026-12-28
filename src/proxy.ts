@@ -2,12 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.hostname === "rutaonline.cl") {
-    const url = request.nextUrl.clone();
-    url.hostname = "www.rutaonline.cl";
-    url.protocol = "https:";
-    return NextResponse.redirect(url, 308);
-  }
   if (request.nextUrl.pathname === "/admin/login" || request.nextUrl.pathname === "/api/admin/login") return NextResponse.next();
   const isProtected = request.nextUrl.pathname.startsWith("/admin") || request.nextUrl.pathname.startsWith("/api/admin");
   if (isProtected) {

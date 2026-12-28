@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.rutaonline.cl"),
+  metadataBase: new URL("https://ruta-online.vercel.app"),
   title: "RUTA ONLINE | Tienda",
   description: "Descubre productos seleccionados con despacho a todo Chile.",
   icons: {
