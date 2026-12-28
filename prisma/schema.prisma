@@ -1,0 +1,271 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum FulfillmentStatus {
+  UNFULFILLED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  FAILED
+  RETURNED
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  isDemo      Boolean   @default(true)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id           String         @id @default(cuid())
+  title        String
+  slug         String         @unique
+  description  String
+  shortDescription String?
+  status       ProductStatus  @default(DRAFT)
+  isFeatured   Boolean        @default(false)
+  isDemo       Boolean        @default(true)
+  price        Int
+  compareAtPrice Int?
+  cost         Int            @default(0)
+  supplier     String?
+  sku          String?
+  barcode      String?
+  weight       Int            @default(0)
+  stock        Int            @default(0)
+  categoryId   String?
+  category     Category?      @relation(fields: [categoryId], references: [id])
+  images       ProductImage[]
+  variants     Variant[]
+  orderItems   OrderItem[]
+  cartItems    CartItem[]
+  reviews      Review[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  alt       String?
+  position  Int     @default(0)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Variant {
+  id        String     @id @default(cuid())
+  name      String
+  value     String
+  sku       String?
+  barcode   String?
+  price     Int?
+  stock     Int        @default(0)
+  productId String
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems CartItem[]
+  orderItems OrderItem[]
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  phone     String?
+  passwordHash String?
+  emailVerifiedAt DateTime?
+  resetTokenHash String?
+  resetTokenExpiresAt DateTime?
+  isDemo    Boolean   @default(true)
+  addresses Address[]
+  orders    Order[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Administrator {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  name       String
+  phone      String
+  region     String
+  province   String?
+  commune    String
+  street     String
+  apartment  String?
+  instructions String?
+  createdAt  DateTime @default(now())
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  sessionId String     @unique
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  variantId String?
+  variant   Variant? @relation(fields: [variantId], references: [id])
+  quantity  Int      @default(1)
+}
+
+model Order {
+  id                 String            @id @default(cuid())
+  number             String            @unique
+  idempotencyKey     String?           @unique
+  customerId         String?
+  customer           Customer?         @relation(fields: [customerId], references: [id])
+  email              String
+  name               String
+  phone              String
+  shippingAddressJson String
+  subtotal           Int
+  shippingCost       Int               @default(0)
+  discount           Int               @default(0)
+  total              Int
+  status             OrderStatus       @default(PENDING)
+  paymentStatus      PaymentStatus     @default(PENDING)
+  fulfillmentStatus  FulfillmentStatus  @default(UNFULFILLED)
+  trackingNumber     String?
+  carrier            String?
+  externalOrderId    String?
+  isDemo             Boolean           @default(true)
+  items              OrderItem[]
+  payments           Payment[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  variantId String?
+  variant   Variant? @relation(fields: [variantId], references: [id])
+  title     String
+  variantName String?
+  quantity  Int
+  unitPrice Int
+  cost      Int      @default(0)
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  orderId     String
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider    String
+  providerId  String?
+  status      PaymentStatus @default(PENDING)
+  amount      Int
+  currency    String        @default("CLP")
+  commission  Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Coupon {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  type        String
+  value       Int
+  minimum     Int      @default(0)
+  usageLimit  Int?
+  usedCount   Int      @default(0)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Review {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  rating    Int
+  comment   String
+  verified  Boolean @default(false)
+  approved  Boolean @default(false)
+  isDemo    Boolean @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Integration {
+  id          String   @id @default(cuid())
+  provider    String   @unique
+  status      String   @default("NOT_CONFIGURED")
+  credentials Json?
+  lastSyncAt  DateTime?
+  error       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  category    String
+  description String
+  amount      Int
+  date        DateTime @default(now())
+  isDemo      Boolean  @default(true)
+}

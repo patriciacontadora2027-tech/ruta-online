@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RUTA ONLINE
 
-## Getting Started
+Plataforma ecommerce construida con Next.js, TypeScript, React, Tailwind CSS y SQLite/Prisma para desarrollo local.
 
-First, run the development server:
+## Inicio rapido
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Instala dependencias: `npm install`.
+2. Copia el entorno: `cp .env.example .env`.
+3. Cambia `ADMIN_PASSWORD` y `AUTH_SECRET`.
+4. Genera la base:
+   - `npm run db:generate`
+   - `npm run db:migrate`
+   - `npm run db:seed`
+5. Inicia: `npm run dev`.
+6. Abre `http://localhost:3000`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Acceso administrativo
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Panel: `http://localhost:3000/admin`
+- Login: `http://localhost:3000/admin/login`
+- Desarrollo inicial: si no defines `ADMIN_PASSWORD`, la contrasena local es `ruta-admin-2026`.
+- Nunca uses esa contrasena en produccion.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Funciones disponibles
 
-## Learn More
+- Tienda publica, busqueda, novedades, ofertas y fichas de producto.
+- Carrito persistente en el navegador.
+- Checkout en Chile con CLP, direccion y metodos de prueba/transferencia.
+- Creacion real de pedidos en SQLite.
+- Validacion de stock, cupones, totales e idempotencia.
+- Panel privado con resumen, productos y pedidos.
+- Creacion de productos desde administracion.
+- Datos demostrativos claramente identificados.
 
-To learn more about Next.js, take a look at the following resources:
+## Integraciones pendientes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+No se activaron cobros reales ni conexiones externas. Debes proporcionar cuentas y credenciales autorizadas para Dropi, Mercado Pago, Webpay, correo, SII, transporte y hosting.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Produccion
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Revisa impuestos y obligaciones con asesoria chilena.
+2. Cambia SQLite por PostgreSQL si necesitas despliegue multiusuario.
+3. Configura `DATABASE_URL`, `ADMIN_PASSWORD` y `AUTH_SECRET`.
+4. Configura HTTPS y el dominio mediante el proveedor autorizado.
+5. Limpia los datos demostrativos y crea el catalogo real.
+6. Configura pasarela oficial y valida webhooks.
+7. Configura correo, respaldo y monitoreo.
